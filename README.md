@@ -1,9 +1,9 @@
-# Default parser for Paperless-ngx 
-This is a default parser which can be used by [Paperless-ngx](https://docs.paperless-ngx.com/) version 3.0.0. or above if there is no other suitable parser found for a given mime type.
+# Custom default parser for Paperless-ngx
+This is a default parser which can be used by [Paperless-ngx](https://docs.paperless-ngx.com/) version 3.0.0 or above (including 3.6) if there is no other suitable parser found for a given mime type.
 
-It allows to archive documents of all mime types, which are defined in /etc/mime.types. For every document consumed by this parser, the original file gets archived and a PDF as well as a thumbnail are generated.
+It allows to archive documents of all mime types, which are defined in /etc/mime.types or known to Python's mimetypes module. For every document consumed by this parser, the original file gets archived and a PDF as well as a thumbnail are generated.
 
-If a file with known encoding is parsed, the content of this file is read and stored in the document's content metadata. Furthermore a PDF showing this content is generated. Otherwise the content metadata is left empty and a PDF containing the following note is generated: 
+If the parsed file is text, its content is read and stored in the document's content metadata. Furthermore a PDF showing the complete content is generated. A file counts as text if its encoding can be detected and its first 64 KB consist almost entirely of printable characters. Otherwise the content metadata is left empty and a PDF containing the following note is generated: 
 
     This document was archived by a default parser for Paperless-ngx. 
 
@@ -12,8 +12,12 @@ If a file with known encoding is parsed, the content of this file is read and st
 
     Download original file to work with it.
 
+The document details additionally show the file type as determined by libmagic, whether the content was treated as text, binary or empty, and the detected encoding of text files.
+
 ## Prerequisites
 This parser requires Gotenberg to be configured for Paperless-ngx.
+
+Text files are converted to PDF completely, without any length limit. For very large text files this can take longer than Gotenberg allows by default: a 6.8 MB log file e.g. exceeds Gotenberg's default timeout, and consuming the document then fails. If you want to archive such files, start Gotenberg with a higher timeout, e.g. `--api-timeout=600s`. Consuming is also limited by `PAPERLESS_CELERY_TASK_TIME_LIMIT` (default 1800 seconds), which the parser uses as timeout for its requests to Gotenberg.
 
 ## Installation
 

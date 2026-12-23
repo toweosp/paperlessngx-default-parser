@@ -4,13 +4,13 @@ build-backend = "uv_build"
 
 [project]
 name = "paperlessngx_default_parser"
-version = "v3.0.1"
+version = "3.1.0"
 authors = [
   { name="toweosp", email="dev@toweosp.org" },
 ]
 description = "Default parser which can be used by Paperless-ngx version 3.0.0 and above if there is no other suitable parser found for a given mime type."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
@@ -26,3 +26,18 @@ Issues = "https://github.com/toweosp/paperlessngx-default-parser/issues"
 
 [project.entry-points."paperless_ngx.parsers"]
 paperlessngx_default_parser = "paperlessngx_default_parser.parsers:DefaultDocumentParser"
+[tool.pytest]
+DJANGO_SETTINGS_MODULE = "paperless.settings"
+pythonpath = ["../paperless-ngx/src", "src"]
+addopts = [
+    "--import-mode=importlib",
+]
+markers = [
+    "gotenberg: needs a running Gotenberg at PAPERLESS_TIKA_GOTENBERG_ENDPOINT, skipped otherwise",
+]
+
+[tool.pytest_env]
+PAPERLESS_SECRET_KEY = "test-secret-key-do-not-use-in-production"
+PAPERLESS_DISABLE_DBHANDLER = "true"
+PAPERLESS_CACHE_BACKEND = "django.core.cache.backends.locmem.LocMemCache"
+PAPERLESS_CHANNELS_BACKEND = "channels.layers.InMemoryChannelLayer"
